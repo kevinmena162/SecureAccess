@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SecureAccess — Sistema de Control de Acceso y Asistencia QR">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}SecureAccess{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar-secure">
+  <a href="{{ url_for('index') }}" class="navbar-brand-secure">🔐 SecureAccess</a>
+  {% if current_user.is_authenticated %}
+  <ul class="navbar-nav-secure">
+    <li><span style="color:var(--text-muted);font-size:.85rem">
+      Hola, <strong style="color:var(--text)">{{ current_user.name.split()[0] }}</strong>
+      {% if current_user.is_admin %}<span class="nav-badge-admin">ADMIN</span>{% endif %}
+    </span></li>
+    <li><a href="{{ url_for('auth.logout') }}" class="nav-link-secure">⬅ Salir</a></li>
+  </ul>
+  {% endif %}
+</nav>
+
+<!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div style="padding:.5rem 1.5rem">
+    {% for cat, msg in messages %}
+    <div class="alert-secure alert-{{ cat }}" data-auto-dismiss>
+      {% if cat == 'success' %}✅{% elif cat == 'danger' %}❌{% elif cat == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+      {{ msg }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<!-- Layout con sidebar -->
+{% if current_user.is_authenticated %}
+<div class="page-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    {% if current_user.is_admin %}
+    <div class="sidebar-section">
+      <div class="sidebar-title">Panel Admin</div>
+      <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+        <span class="sidebar-icon">📊</span> Dashboard
+      </a>
+      <a href="{{ url_for('admin.users') }}" class="sidebar-link {% if 'admin.users' in request.endpoint or 'admin.create_user' in request.endpoint or 'admin.edit_user' in request.endpoint %}active{% endif %}">
+        <span class="sidebar-icon">👥</span> Usuarios
+      </a>
+      <a href="{{ url_for('admin.logs') }}" class="sidebar-link {% if request.endpoint == 'admin.logs' %}active{% endif %}">
+        <span class="sidebar-icon">📋</span> Registros
+      </a>
+      <a href="{{ url_for('admin.reports') }}" class="sidebar-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+        <span class="sidebar-icon">📈</span> Reportes
+      </a>
+      <a href="{{ url_for('admin.scan') }}" class="sidebar-link {% if request.endpoint == 'admin.scan' %}active{% endif %}">
+        <span class="sidebar-icon">📷</span> Escanear QR
+      </a>
+    </div>
+    {% else %}
+    <div class="sidebar-section">
+      <div class="sidebar-title">Mi Panel</div>
+      <a href="{{ url_for('user.dashboard') }}" class="sidebar-link {% if request.endpoint == 'user.dashboard' %}active{% endif %}">
+        <span class="sidebar-icon">🏠</span> Inicio
+      </a>
+      <a href="{{ url_for('user.my_qr') }}" class="sidebar-link {% if request.endpoint == 'user.my_qr' %}active{% endif %}">
+        <span class="sidebar-icon">📱</span> Mi Código QR
+      </a>
+      <a href="{{ url_for('user.history') }}" class="sidebar-link {% if request.endpoint == 'user.history' %}active{% endif %}">
+        <span class="sidebar-icon">📋</span> Mi Historial
+      </a>
+      <a href="{{ url_for('user.profile') }}" class="sidebar-link {% if request.endpoint == 'user.profile' %}active{% endif %}">
+        <span class="sidebar-icon">👤</span> Mi Perfil
+      </a>
+    </div>
+    {% endif %}
+    <hr class="divider">
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link">
+      <span class="sidebar-icon">🚪</span> Cerrar Sesión
+    </a>
+  </aside>
+
+  <main class="main-content">
+{% endif %}
+
+    {% block content %}{% endblock %}
+
+{% if current_user.is_authenticated %}
+  </main>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-bottom-nav">
+  {% if current_user.is_admin %}
+    <a href="{{ url_for('admin.dashboard') }}" class="mobile-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+      <span class="mobile-nav-icon">📊</span>
+      <span class="mobile-nav-label">Dashboard</span>
+    </a>
+    <a href="{{ url_for('admin.users') }}" class="mobile-nav-link {% if 'admin.users' in request.endpoint or 'admin.create_user' in request.endpoint or 'admin.edit_user' in request.endpoint %}active{% endif %}">
+      <span class="mobile-nav-icon">👥</span>
+      <span class="mobile-nav-label">Usuarios</span>
+    </a>
+    <a href="{{ url_for('admin.logs') }}" class="mobile-nav-link {% if request.endpoint == 'admin.logs' %}active{% endif %}">
+      <span class="mobile-nav-icon">📋</span>
+      <span class="mobile-nav-label">Logs</span>
+    </a>
+    <a href="{{ url_for('admin.reports') }}" class="mobile-nav-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+      <span class="mobile-nav-icon">📈</span>
+      <span class="mobile-nav-label">Reportes</span>
+    </a>
+    <a href="{{ url_for('admin.scan') }}" class="mobile-nav-link {% if request.endpoint == 'admin.scan' %}active{% endif %}">
+      <span class="mobile-nav-icon">📷</span>
+      <span class="mobile-nav-label">Escanear</span>
+    </a>
+  {% else %}
+    <a href="{{ url_for('user.dashboard') }}" class="mobile-nav-link {% if request.endpoint == 'user.dashboard' %}active{% endif %}">
+      <span class="mobile-nav-icon">🏠</span>
+      <span class="mobile-nav-label">Inicio</span>
+    </a>
+    <a href="{{ url_for('user.my_qr') }}" class="mobile-nav-link {% if request.endpoint == 'user.my_qr' %}active{% endif %}">
+      <span class="mobile-nav-icon">📱</span>
+      <span class="mobile-nav-label">Mi QR</span>
+    </a>
+    <a href="{{ url_for('user.history') }}" class="mobile-nav-link {% if request.endpoint == 'user.history' %}active{% endif %}">
+      <span class="mobile-nav-icon">📋</span>
+      <span class="mobile-nav-label">Historial</span>
+    </a>
+    <a href="{{ url_for('user.profile') }}" class="mobile-nav-link {% if request.endpoint == 'user.profile' %}active{% endif %}">
+      <span class="mobile-nav-icon">👤</span>
+      <span class="mobile-nav-label">Perfil</span>
+    </a>
+  {% endif %}
+</nav>
+{% endif %}
+
+<!-- Scripts -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

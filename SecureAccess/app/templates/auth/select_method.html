@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Seleccionar Método de Verificación — SecureAccess{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width: 500px">
+    <div class="auth-logo">🔐 SecureAccess</div>
+    <p class="auth-subtitle">Selecciona cómo deseas recibir tu código de seguridad</p>
+
+    <form method="POST" action="{{ url_for('auth.select_method') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem">
+        <!-- Opción 1: Correo -->
+        <label class="card-secure" style="display:flex;align-items:center;gap:1rem;cursor:pointer;padding:1.25rem;border-color:var(--border)">
+          <input type="radio" name="method" value="email" checked style="accent-color:var(--primary);width:18px;height:18px">
+          <div>
+            <div style="font-weight:600;font-size:0.95rem;color:var(--text)">✉️ Enviar por Correo Electrónico</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.2rem">Enviar al correo: <strong style="color:var(--primary-light)">{{ email }}</strong></div>
+          </div>
+        </label>
+
+        <!-- Opción 2: SMS -->
+        {% if has_phone %}
+        <label class="card-secure" style="display:flex;align-items:center;gap:1rem;cursor:pointer;padding:1.25rem;border-color:var(--border)">
+          <input type="radio" name="method" value="sms" style="accent-color:var(--primary);width:18px;height:18px">
+          <div>
+            <div style="font-weight:600;font-size:0.95rem;color:var(--text)">💬 Enviar por Mensaje de Texto (SMS)</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.2rem">Enviar al celular: <strong style="color:var(--primary-light)">{{ phone }}</strong></div>
+          </div>
+        </label>
+        {% else %}
+        <div class="card-secure" style="display:flex;align-items:center;gap:1rem;padding:1.25rem;opacity:0.6;cursor:not-allowed;background:rgba(48,54,61,0.2)">
+          <input type="radio" name="method" value="sms" disabled style="width:18px;height:18px">
+          <div>
+            <div style="font-weight:600;font-size:0.95rem;color:var(--text-muted)">💬 Enviar por Mensaje de Texto (SMS) (No disponible)</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.2rem">No has registrado un número de teléfono en tu perfil.</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn-secure btn-primary-secure w-100" style="justify-content:center;padding:.75rem">
+        🚀 Enviar Código de Seguridad
+      </button>
+    </form>
+
+    <hr class="divider">
+    <p style="text-align:center;font-size:.85rem;color:var(--text-muted)">
+      ¿Deseas volver?
+      <a href="{{ url_for('auth.login') }}" style="color:var(--primary-light);text-decoration:none;font-weight:600">Regresar al Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Usuarios — SecureAccess{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+  <div>
+    <h1 class="page-title">Gestión de Usuarios</h1>
+    <p class="page-subtitle">Administra los usuarios del sistema.</p>
+  </div>
+  <a href="{{ url_for('admin.create_user') }}" class="btn-secure btn-primary-secure">➕ Nuevo Usuario</a>
+</div>
+
+<div class="card-secure mb-3">
+  <form method="GET" action="{{ url_for('admin.users') }}" style="display:flex;gap:1rem">
+    <input type="text" name="search" class="form-control-secure" placeholder="Buscar por nombre, correo o matrícula..." value="{{ search }}">
+    <button type="submit" class="btn-secure btn-primary-secure">🔍 Buscar</button>
+    {% if search %}
+    <a href="{{ url_for('admin.users') }}" class="btn-secure btn-ghost">Limpiar</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card-secure" style="padding:0;overflow:hidden">
+  <div style="overflow-x:auto">
+    <table class="table-secure">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Matricula</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users.items %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.75rem">
+              <div class="avatar">{{ user.name[0:2]|upper }}</div>
+              <div>
+                <div style="font-weight:600">{{ user.name }}</div>
+                <div style="font-size:.75rem;color:var(--text-muted)">{{ user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ user.student_id }}</td>
+          <td>
+            <span class="badge-secure badge-{{ 'active' if user.active else 'inactive' }}">
+              {{ 'Activo' if user.active else 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;gap:.5rem">
+              <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn-secure btn-ghost" style="padding:.25rem .5rem;font-size:.75rem">✏️ Editar</a>
+              <form method="POST" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-secure btn-ghost" style="padding:.25rem .5rem;font-size:.75rem" title="{{ 'Deshabilitar' if user.active else 'Habilitar' }}">
+                  {{ '🚫' if user.active else '✅' }}
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-secure btn-danger-secure" style="padding:.25rem .5rem;font-size:.75rem" data-confirm="¿Seguro que deseas eliminar al usuario {{ user.name }}? Esta acción no se puede deshacer.">
+                  🗑️
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" style="text-align:center;padding:2rem">No se encontraron usuarios.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if users.pages > 1 %}
+<div class="pagination-secure mt-2" style="justify-content:center">
+  {% for p in users.iter_pages() %}
+    {% if p %}
+      <a href="{{ url_for('admin.users', page=p, search=search) }}" class="page-btn {% if p == users.page %}active{% endif %}">{{ p }}</a>
+    {% else %}
+      <span style="color:var(--text-muted)">...</span>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Reportes — SecureAccess{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+  <div>
+    <h1 class="page-title">Reportes y Estadísticas</h1>
+    <p class="page-subtitle">Análisis detallado de la asistencia en los últimos 30 días.</p>
+  </div>
+  <a href="{{ url_for('admin.export_csv') }}" class="btn-secure btn-primary-secure">📥 Exportar Todo a Excel</a>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="stat-icon green">➡️</div>
+    <div>
+      <div class="stat-value">{{ total_entries }}</div>
+      <div class="stat-label">Total Entradas Históricas</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red">⬅️</div>
+    <div>
+      <div class="stat-value">{{ total_exits }}</div>
+      <div class="stat-label">Total Salidas Históricas</div>
+    </div>
+  </div>
+</div>
+
+<div class="card-secure mb-3">
+  <h3 class="mb-3" style="font-size:1.1rem">Tendencia de Asistencia (Últimos 30 días)</h3>
+  <div style="height:300px;position:relative">
+    <canvas id="monthlyChart"></canvas>
+  </div>
+</div>
+
+<div class="card-secure">
+  <h3 class="mb-3" style="font-size:1.1rem">Top 10 Usuarios Más Activos</h3>
+  <div class="table-responsive">
+    <table class="table-secure">
+      <thead>
+        <tr>
+          <th>Posición</th>
+          <th>Nombre</th>
+          <th>Total de Entradas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user, count in top_users %}
+        <tr>
+          <td><span style="display:inline-block;width:24px;height:24px;background:var(--dark3);text-align:center;line-height:24px;border-radius:50%;font-size:.8rem;font-weight:700;color:var(--text-muted)">{{ loop.index }}</span></td>
+          <td style="font-weight:600">{{ user }}</td>
+          <td><span class="badge-secure" style="background:rgba(108,99,255,0.15);color:var(--primary-light)">{{ count }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="3" style="text-align:center;padding:1rem">No hay datos suficientes.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('monthlyChart').getContext('2d');
+  
+  // Gradiente para el área
+  let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+  gradient.addColorStop(0, 'rgba(108, 99, 255, 0.4)');
+  gradient.addColorStop(1, 'rgba(108, 99, 255, 0.0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ daily_labels|tojson }},
+      datasets: [{
+        label: 'Asistencias por día',
+        data: {{ daily_counts|tojson }},
+        borderColor: '#6c63ff',
+        backgroundColor: gradient,
+        borderWidth: 3,
+        pointBackgroundColor: '#0f3460',
+        pointBorderColor: '#6c63ff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { 
+          beginAtZero: true,
+          ticks: { color: '#8b949e', precision: 0 }, 
+          grid: { color: '#30363d', drawBorder: false } 
+        },
+        x: { 
+          ticks: { color: '#8b949e', maxTicksLimit: 15 }, 
+          grid: { display: false } 
+        }
+      },
+      interaction: {
+        intersect: false,
+        mode: 'index',
+      },
+    }
+  });
+});
+</script>
+{% endblock %}

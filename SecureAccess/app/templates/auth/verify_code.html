@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Verificar Código — SecureAccess{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">🔐 SecureAccess</div>
+    <p class="auth-subtitle">Autenticación en Dos Pasos</p>
+
+    <form method="POST" action="{{ url_for('auth.verify_code') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group-secure" style="text-align:center">
+        <label class="form-label-secure" style="margin-bottom:1rem;display:block">
+          Ingresa el código enviado por {{ 'Correo Electrónico' if method == 'email' else 'SMS (Teléfono)' }}
+        </label>
+        <input type="text" name="code" class="form-control-secure" placeholder="000000" maxlength="6" pattern="\d{6}" required autofocus style="text-align:center;font-size:2rem;letter-spacing:0.4rem;padding:0.75rem;font-weight:700">
+      </div>
+      <button type="submit" class="btn-secure btn-primary-secure w-100" style="justify-content:center;padding:.75rem;margin-top:1.5rem">
+        🔑 Verificar y Continuar
+      </button>
+    </form>
+
+    <hr class="divider">
+    <p style="text-align:center;font-size:.85rem;color:var(--text-muted)">
+      ¿Tuviste algún problema?
+      <a href="{{ url_for('auth.login') }}" style="color:var(--primary-light);text-decoration:none;font-weight:600">Regresar al Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

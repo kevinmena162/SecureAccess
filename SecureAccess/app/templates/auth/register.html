@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Registro — SecureAccess{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">🔐 SecureAccess</div>
+    <p class="auth-subtitle">Crear una nueva cuenta</p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group-secure">
+        <label class="form-label-secure">Nombre Completo</label>
+        <input type="text" name="name" class="form-control-secure" value="{{ form_data.get('name', '') }}" required autofocus>
+      </div>
+      <div class="form-group-secure">
+        <label class="form-label-secure">Correo Electrónico</label>
+        <input type="email" name="email" class="form-control-secure" value="{{ form_data.get('email', '') }}" required>
+      </div>
+      <div class="form-group-secure">
+        <label class="form-label-secure">Número de Teléfono</label>
+        <input type="tel" name="phone" class="form-control-secure" value="{{ form_data.get('phone', '') }}" placeholder="Ej: +529991234567" required>
+      </div>
+      <div class="form-group-secure">
+        <label class="form-label-secure">Matrícula / ID</label>
+        <input type="text" name="student_id" class="form-control-secure" value="{{ form_data.get('student_id', '') }}" required>
+      </div>
+      <div class="form-group-secure">
+        <label class="form-label-secure">Contraseña</label>
+        <input type="password" name="password" class="form-control-secure" required>
+        <small style="color:var(--text-muted);font-size:.7rem;display:block;margin-top:.3rem">Mín. 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 símbolo especial (ej. !@#$%^&*).</small>
+      </div>
+      <div class="form-group-secure">
+        <label class="form-label-secure">Confirmar Contraseña</label>
+        <input type="password" name="password2" class="form-control-secure" required>
+      </div>
+      <button type="submit" class="btn-secure btn-primary-secure w-100" style="justify-content:center;padding:.75rem">
+        📝 Crear Cuenta
+      </button>
+    </form>
+
+    <hr class="divider">
+    <p style="text-align:center;font-size:.85rem;color:var(--text-muted)">
+      ¿Ya tienes cuenta?
+      <a href="{{ url_for('auth.login') }}" style="color:var(--primary-light);text-decoration:none;font-weight:600">Inicia sesión</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

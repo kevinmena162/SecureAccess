@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Panel de Usuario — SecureAccess{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+  <div>
+    <h1 class="page-title">Mi Resumen</h1>
+    <p class="page-subtitle">Revisa tu estado actual y accesos recientes.</p>
+  </div>
+  <div>
+    <span class="badge-secure badge-{{ current_user.status }}">
+      Estado actual: {{ '🟢 Adentro' if current_user.status == 'inside' else '⚪ Afuera' }}
+    </span>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="stat-icon purple">🗓️</div>
+    <div>
+      <div class="stat-value">{{ week_count }}</div>
+      <div class="stat-label">Asistencias en la semana</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">📱</div>
+    <div>
+      <div class="stat-label" style="font-size:1.1rem;font-weight:600;color:var(--text);margin-top:0"><a href="{{ url_for('user.my_qr') }}" style="color:var(--text);text-decoration:none">Ver mi QR &rarr;</a></div>
+      <div class="stat-label">Para escanear en la puerta</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="card-secure">
+    <h3 class="mb-2" style="font-size:1.1rem">Registros de Hoy ({{ today.strftime('%d/%m/%Y') }})</h3>
+    {% if today_logs %}
+    <ul style="list-style:none">
+      {% for log in today_logs %}
+      <li style="padding:.75rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <span class="badge-secure badge-{{ log.action }}">{{ log.action|upper }}</span>
+          <span style="color:var(--text-muted);font-size:.85rem;margin-left:.5rem">{{ log.location }}</span>
+        </div>
+        <div style="font-weight:600;font-size:.9rem">{{ log.timestamp.strftime('%H:%M:%S') }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted-secure" style="font-size:.9rem;text-align:center;padding:1rem">No tienes registros el día de hoy.</p>
+    {% endif %}
+  </div>
+
+  <div class="card-secure">
+    <div class="flex-between mb-2">
+      <h3 style="font-size:1.1rem">Últimos Accesos</h3>
+      <a href="{{ url_for('user.history') }}" style="font-size:.8rem;color:var(--primary-light);text-decoration:none">Ver todos</a>
+    </div>
+    {% if recent_logs %}
+    <ul style="list-style:none">
+      {% for log in recent_logs %}
+      <li style="padding:.5rem 0;border-bottom:1px solid rgba(48,54,61,0.5);display:flex;justify-content:space-between;font-size:.85rem">
+        <span style="color:var(--text-muted)">{{ log.timestamp.strftime('%d/%m/%Y') }}</span>
+        <span>
+          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ 'var(--success)' if log.action=='entrada' else 'var(--danger)' }};margin-right:5px"></span>
+          {{ log.action|capitalize }} ({{ log.timestamp.strftime('%H:%M') }})
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted-secure" style="font-size:.9rem;text-align:center;padding:1rem">No hay registros recientes.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

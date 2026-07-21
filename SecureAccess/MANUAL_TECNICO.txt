@@ -1,0 +1,102 @@
+MANUAL TÉCNICO - SECUREACCESS
+================================================================================
+
+1. DESCRIPCIÓN DEL SISTEMA
+--------------------------------------------------------------------------------
+SecureAccess es una aplicación web basada en Flask (Python) diseñada para el control
+de accesos y asistencias mediante la lectura de códigos QR. Utiliza una base de
+datos relacional SQLite para el almacenamiento de información y procesa el escaneo
+de códigos QR mediante la cámara del dispositivo del administrador en el navegador.
+
+2. ARQUITECTURA Y TECNOLOGÍAS
+--------------------------------------------------------------------------------
+- Lenguaje: Python 3.10+
+- Framework Web: Flask 2.2.5
+- Base de Datos: SQLite (con Flask-SQLAlchemy 3.1.1 como ORM)
+- Cifrado de Contraseñas: Flask-Bcrypt 1.0.1 (hashing seguro de contraseñas)
+- Seguridad de Formularios: Flask-WTF CSRFProtect (protección contra ataques CSRF)
+- Gestión de Sesiones: Flask-Login 0.6.3
+- Generación de QR: qrcode 8.2 y Pillow (se guardan como archivos PNG)
+- Generación de Excel: openpyxl (crea reportes en formato .xlsx)
+- Escáner QR (Frontend): Librería jsQR.js (procesa el video de la cámara web)
+- Gráficas (Frontend): Chart.js (gráficas del dashboard del administrador)
+
+3. ESTRUCTURA DE ARCHIVOS CLAVE
+--------------------------------------------------------------------------------
+- run.py: Punto de entrada para ejecutar el servidor Flask y realizar migraciones.
+- config.py: Variables de configuración del sistema (bases de datos, carpetas, etc.).
+- app/__init__.py: Inicialización de extensiones (DB, Login, Bcrypt) y registro de Blueprints.
+- app/models.py: Modelos de la base de datos (User y AttendanceLog).
+- app/auth/routes.py: Lógica de inicio de sesión, registro de usuarios y verificación.
+- app/admin/routes.py: Gestión de usuarios, visualización de estadísticas y descarga de reportes.
+- app/user/routes.py: Dashboard de usuario común, historial y perfil de usuario.
+- app/qr/routes.py: Lógica para registrar asistencias y generar/servir imágenes QR.
+- app/static/js/app.js: Script frontend que maneja la cámara y las peticiones AJAX.
+- app/static/css/style.css: Diseño visual del sistema.
+
+4. BASE DE DATOS (ESQUEMA SQLITE)
+--------------------------------------------------------------------------------
+El sistema utiliza dos tablas relacionadas en 'secureaccess.db':
+
+A) Tabla "users" (Usuarios):
+   - id (INTEGER, Clave Primaria): Identificador único de usuario.
+   - name (VARCHAR, Obligatorio): Nombre completo.
+   - email (VARCHAR, Único, Obligatorio): Correo electrónico (identificador de login).
+   - phone (VARCHAR, Único, Opcional): Número de teléfono móvil.
+   - password_hash (VARCHAR, Obligatorio): Hash Bcrypt de la contraseña del usuario.
+   - role (VARCHAR, Obligatorio): Rol del usuario ('admin' o 'user').
+   - student_id (VARCHAR, Único, Obligatorio): Matrícula o ID de empleado.
+   - qr_token (VARCHAR, Único, Opcional): Token UUID v4 encriptado dentro del código QR.
+   - active (BOOLEAN, Obligatorio): Estado de la cuenta (activo/inactivo).
+   - created_at (DATETIME): Fecha de registro en el sistema.
+
+B) Tabla "attendance_logs" (Registros de Asistencia):
+   - id (INTEGER, Clave Primaria): Identificador del registro.
+   - user_id (INTEGER, Clave Foránea): ID del usuario que registra el acceso.
+   - action (VARCHAR, Obligatorio): Tipo de registro ('entrada' o 'salida').
+   - timestamp (DATETIME): Fecha y hora exacta del registro (Zona Horaria Mérida).
+   - location (VARCHAR): Nombre del área o ubicación del registro (ej. 'Principal').
+   - notes (VARCHAR): Comentarios automáticos o manuales.
+
+5. INSTALACIÓN Y EJECUCIÓN (DESARROLLO LOCAL)
+--------------------------------------------------------------------------------
+1. Instale Python 3.10+ en el servidor/computadora.
+2. Abra la terminal en la carpeta 'SecureAccess' y cree el entorno virtual:
+   python -m venv venv
+3. Active el entorno virtual:
+   - En Windows (PowerShell): .\venv\Scripts\Activate.ps1
+   - En Windows (CMD): .\venv\Scripts\activate.bat
+   - En Linux/macOS: source venv/bin/activate
+4. Instale las dependencias del proyecto:
+   pip install -r requirements.txt
+5. Configure el archivo '.env' en la raíz (puede copiar y renombrar un ejemplo):
+   FLASK_ENV=development
+   SECRET_KEY=clave_secreta_segura
+   (Si desea habilitar correos SMTP o SMS de Twilio, configure sus respectivas variables en este archivo).
+6. Inicialice la base de datos y cree el administrador predeterminado:
+   flask init-db
+   (El administrador por defecto será: admin@secureaccess.com / Contraseña: Admin123!)
+7. Inicie el servidor local:
+   python run.py
+8. Acceda en el navegador web: http://localhost:5000
+
+6. LÓGICA DE FUNCIONAMIENTO INTERNO
+--------------------------------------------------------------------------------
+- Generación de QR: Al registrar un usuario, el servidor genera un token UUID4 único.
+  Este token se encripta en un código QR de formato PNG usando la librería 'qrcode'.
+  La imagen se almacena en 'app/static/qrcodes/' para su posterior visualización.
+- Algoritmo de Asistencia Automatizada: Cuando se escanea un QR, el sistema busca
+  el token del usuario. Si es válido y está activo, consulta su último registro.
+  Si el último registro fue 'entrada', marca automáticamente una 'salida'. Si el
+  último fue 'salida' (o no tiene registros), marca automáticamente una 'entrada'.
+- Dashboard en Vivo (Real-Time): La página web del administrador realiza consultas
+  AJAX automáticas cada 3 segundos a '/admin/api/dashboard-stats'. Esto actualiza los
+  gráficos (Chart.js) y las estadísticas en tiempo real sin recargar la página.
+- Reporte en Excel: La descarga de reportes consulta todos los logs de asistencia
+  y genera un archivo Excel (.xlsx) estructurado con la librería 'openpyxl'. Aplica
+  diseño de anchos de columna automáticos, bordes grises y cabeceras color azul.
+- Verificación 2FA: El sistema cuenta con flujos SMTP y Twilio para enviar códigos de
+  un solo uso (OTP). Si el servidor no tiene estas credenciales configuradas en el
+  archivo '.env', por motivos de desarrollo muestra el código en la consola del servidor
+  y en una barra informativa en pantalla.
+================================================================================

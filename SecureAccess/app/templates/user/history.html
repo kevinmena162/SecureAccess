@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Mi Historial — SecureAccess{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Mi Historial de Asistencia</h1>
+  <p class="page-subtitle">Consulta todos tus registros de entradas y salidas.</p>
+</div>
+
+<div class="card-secure mb-3">
+  <form method="GET" action="{{ url_for('user.history') }}" style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap">
+    <div>
+      <label class="form-label-secure">Fecha</label>
+      <input type="date" name="date" class="form-control-secure" value="{{ date_filter }}">
+    </div>
+    <div>
+      <label class="form-label-secure">Mes</label>
+      <input type="month" name="month" class="form-control-secure" value="{{ month_filter }}">
+    </div>
+    <div>
+      <label class="form-label-secure">Acción</label>
+      <select name="action" class="form-control-secure">
+        <option value="">Todas</option>
+        <option value="entrada" {% if action_filter == 'entrada' %}selected{% endif %}>Entradas</option>
+        <option value="salida" {% if action_filter == 'salida' %}selected{% endif %}>Salidas</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn-secure btn-primary-secure">🔍 Filtrar</button>
+      <a href="{{ url_for('user.history') }}" class="btn-secure btn-ghost">Limpiar</a>
+      <a href="{{ url_for('user.export_history', date=date_filter, month=month_filter, action=action_filter) }}" class="btn-secure btn-success-secure" style="background:var(--success);color:white;border:none;margin-left:.5rem">📥 Exportar Filtrado</a>
+      <a href="{{ url_for('user.export_history') }}" class="btn-secure btn-primary-secure" style="margin-left:.5rem">📥 Exportar Todo</a>
+    </div>
+  </form>
+</div>
+
+<div class="card-secure" style="padding:0;overflow:hidden">
+  <div style="overflow-x:auto">
+    <table class="table-secure">
+      <thead>
+        <tr>
+          <th>Fecha y Hora</th>
+          <th>Acción</th>
+          <th>Ubicación</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs.items %}
+        <tr>
+          <td><strong>{{ log.timestamp.strftime('%d/%m/%Y') }}</strong> <span style="color:var(--text-muted)">{{ log.timestamp.strftime('%H:%M:%S') }}</span></td>
+          <td><span class="badge-secure badge-{{ log.action }}">{{ log.action|upper }}</span></td>
+          <td>{{ log.location }}</td>
+          <td style="color:var(--text-muted);font-size:.8rem">{{ log.notes or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" style="text-align:center;padding:2rem">No se encontraron registros.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if logs.pages > 1 %}
+<div class="pagination-secure mt-2" style="justify-content:center">
+  {% for p in logs.iter_pages() %}
+    {% if p %}
+      <a href="{{ url_for('user.history', page=p, date=date_filter, month=month_filter, action=action_filter) }}" class="page-btn {% if p == logs.page %}active{% endif %}">{{ p }}</a>
+    {% else %}
+      <span style="color:var(--text-muted)">...</span>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin — SecureAccess{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@keyframes pulseLive {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.badge-live-pulse {
+  animation: pulseLive 2s infinite ease-in-out;
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--success);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+  <div>
+    <h1 class="page-title" style="display:flex;align-items:center;gap:0.75rem">
+      Dashboard 
+      <span class="badge-secure badge-live-pulse" style="font-size:0.7rem;padding:2px 8px;border-radius:4px">🟢 EN VIVO</span>
+    </h1>
+    <p class="page-subtitle">Vista general del sistema y actividad reciente.</p>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="stat-icon purple">👥</div>
+    <div>
+      <div class="stat-value" id="stat-total-users">{{ total_users }}</div>
+      <div class="stat-label">Usuarios Totales</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div>
+      <div class="stat-value" id="stat-active-users">{{ active_users }}</div>
+      <div class="stat-label">Usuarios Activos</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow">📊</div>
+    <div>
+      <div class="stat-value" id="stat-today-logs">{{ today_logs }}</div>
+      <div class="stat-label">Registros Hoy</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red">📍</div>
+    <div>
+      <div class="stat-value" id="stat-inside-count">{{ inside_count }}</div>
+      <div class="stat-label">Adentro Ahora</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid mb-3">
+  <div class="card-secure">
+    <h3 class="mb-3" style="font-size:1.1rem">Actividad (Últimos 7 días)</h3>
+    <canvas id="activityChart" height="100"></canvas>
+  </div>
+  
+  <div class="card-secure">
+    <div class="flex-between mb-3">
+      <h3 style="font-size:1.1rem">Actividad en Vivo</h3>
+      <a href="{{ url_for('admin.logs') }}" style="font-size:.8rem;color:var(--primary-light);text-decoration:none">Ver todos</a>
+    </div>
+    <div id="live-activity-container">
+      {% if recent_logs %}
+      <ul style="list-style:none" id="live-activity-list">
+        {% for log in recent_logs %}
+        <li style="padding:.6rem 0;border-bottom:1px solid rgba(48,54,61,0.5);display:flex;align-items:center;gap:.75rem">
+          <div class="avatar" style="width:30px;height:30px;font-size:.7rem">{{ log.user.name[0:2]|upper }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ log.user.name }}</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">{{ log.timestamp.strftime('%H:%M:%S') }}</div>
+          </div>
+          <span class="badge-secure badge-{{ log.action }}">{{ log.action|upper }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted-secure" style="font-size:.9rem;text-align:center;padding:1rem" id="no-activity-text">No hay registros recientes.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('activityChart').getContext('2d');
+  const activityChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: {{ chart_labels|tojson }},
+      datasets: [
+        {
+          label: 'Entradas',
+          data: {{ chart_entries|tojson }},
+          backgroundColor: 'rgba(16, 185, 129, 0.8)',
+          borderRadius: 4
+        },
+        {
+          label: 'Salidas',
+          data: {{ chart_exits|tojson }},
+          backgroundColor: 'rgba(239, 68, 68, 0.8)',
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { labels: { color: '#8b949e' } }
+      },
+      scales: {
+        y: { ticks: { color: '#8b949e', precision: 0 }, grid: { color: '#30363d' } },
+        x: { ticks: { color: '#8b949e' }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Polling para actualización en tiempo real cada 3 segundos
+  setInterval(function() {
+    fetch('/admin/api/dashboard-stats')
+      .then(response => response.json())
+      .then(data => {
+        // Actualizar tarjetas de estadísticas
+        document.getElementById('stat-total-users').innerText = data.total_users;
+        document.getElementById('stat-active-users').innerText = data.active_users;
+        document.getElementById('stat-today-logs').innerText = data.today_logs;
+        document.getElementById('stat-inside-count').innerText = data.inside_count;
+
+        // Actualizar actividad en vivo
+        const container = document.getElementById('live-activity-container');
+        if (data.recent_logs && data.recent_logs.length > 0) {
+          let html = '<ul style="list-style:none" id="live-activity-list">';
+          data.recent_logs.forEach(log => {
+            html += `
+              <li style="padding:.6rem 0;border-bottom:1px solid rgba(48,54,61,0.5);display:flex;align-items:center;gap:.75rem">
+                <div class="avatar" style="width:30px;height:30px;font-size:.7rem">${log.user_avatar}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${log.user_name}</div>
+                  <div style="font-size:.75rem;color:var(--text-muted)">${log.time}</div>
+                </div>
+                <span class="badge-secure badge-${log.action}">${log.action.toUpperCase()}</span>
+              </li>
+            `;
+          });
+          html += '</ul>';
+          container.innerHTML = html;
+        } else {
+          container.innerHTML = '<p class="text-muted-secure" style="font-size:.9rem;text-align:center;padding:1rem" id="no-activity-text">No hay registros recientes.</p>';
+        }
+
+        // Actualizar gráfica
+        activityChart.data.labels = data.chart_labels;
+        activityChart.data.datasets[0].data = data.chart_entries;
+        activityChart.data.datasets[1].data = data.chart_exits;
+        activityChart.update('none'); // Update without animation for a smoother look
+      })
+      .catch(err => console.error('Error al actualizar estadísticas del dashboard:', err));
+  }, 3000);
+});
+</script>
+{% endblock %}

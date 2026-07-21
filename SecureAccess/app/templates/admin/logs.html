@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Registros de Asistencia — SecureAccess{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Registros de Asistencia</h1>
+  <p class="page-subtitle">Historial completo de entradas y salidas de todos los usuarios.</p>
+</div>
+
+<div class="card-secure mb-3">
+  <form method="GET" action="{{ url_for('admin.logs') }}" style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap">
+    <div>
+      <label class="form-label-secure">Fecha</label>
+      <input type="date" name="date" class="form-control-secure" value="{{ date_filter }}">
+    </div>
+    <div>
+      <label class="form-label-secure">Mes</label>
+      <input type="month" name="month" class="form-control-secure" value="{{ month_filter }}">
+    </div>
+    <div>
+      <label class="form-label-secure">Usuario</label>
+      <select name="user_id" class="form-control-secure" style="min-width:200px">
+        <option value="">Todos los usuarios</option>
+        {% for u in all_users %}
+        <option value="{{ u.id }}" {% if user_filter == u.id|string %}selected{% endif %}>{{ u.name }} ({{ u.student_id }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label-secure">Acción</label>
+      <select name="action" class="form-control-secure">
+        <option value="">Todas</option>
+        <option value="entrada" {% if action_filter == 'entrada' %}selected{% endif %}>Entradas</option>
+        <option value="salida" {% if action_filter == 'salida' %}selected{% endif %}>Salidas</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn-secure btn-primary-secure">🔍 Filtrar</button>
+      <a href="{{ url_for('admin.logs') }}" class="btn-secure btn-ghost">Limpiar</a>
+      <a href="{{ url_for('admin.export_csv', date=date_filter, month=month_filter, action=action_filter, user_id=user_filter) }}" class="btn-secure btn-success-secure" style="background:var(--success);color:white;border:none;margin-left:.5rem">📥 Exportar a Excel</a>
+      
+      <label style="display:inline-flex;align-items:center;gap:.5rem;margin-left:0.5rem;font-size:.85rem;color:var(--text-muted);cursor:pointer;user-select:none">
+        <input type="checkbox" id="live-toggle" style="accent-color:var(--success)">
+        <span>🟢 Auto-actualizar en vivo</span>
+      </label>
+    </div>
+  </form>
+</div>
+
+<div class="card-secure" style="padding:0;overflow:hidden">
+  <div style="overflow-x:auto">
+    <table class="table-secure">
+      <thead>
+        <tr>
+          <th>Fecha y Hora</th>
+          <th>Usuario</th>
+          <th>Matricula</th>
+          <th>Accion</th>
+          <th>Ubicacion</th>
+        </tr>
+      </thead>
+      <tbody id="logs-table-body">
+        {% for log in logs.items %}
+        <tr data-log-id="{{ log.id }}">
+          <td>
+            <strong>{{ log.timestamp.strftime('%d/%m/%Y') }}</strong> 
+            <span style="color:var(--text-muted)">{{ log.timestamp.strftime('%H:%M:%S') }}</span>
+          </td>
+          <td>
+            <div style="font-weight:600">{{ log.user.name }}</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">{{ log.user.email }}</div>
+          </td>
+          <td>{{ log.user.student_id }}</td>
+          <td><span class="badge-secure badge-{{ log.action }}">{{ log.action|upper }}</span></td>
+          <td>
+            <div>{{ log.location }}</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">{{ log.notes }}</div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align:center;padding:2rem">No se encontraron registros.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if logs.pages > 1 %}
+<div class="pagination-secure mt-2" style="justify-content:center">
+  {% for p in logs.iter_pages() %}
+    {% if p %}
+      <a href="{{ url_for('admin.logs', page=p, date=date_filter, month=month_filter, action=action_filter, user_id=user_filter) }}" class="page-btn {% if p == logs.page %}active{% endif %}">{{ p }}</a>
+    {% else %}
+      <span style="color:var(--text-muted)">...</span>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const tableBody = document.getElementById('logs-table-body');
+  const liveToggle = document.getElementById('live-toggle');
+
+  // Función para obtener el ID más grande de la tabla actual
+  function getMaxLogId() {
+    const rows = tableBody.querySelectorAll('tr[data-log-id]');
+    let maxId = 0;
+    rows.forEach(r => {
+      const id = parseInt(r.getAttribute('data-log-id'), 10);
+      if (id > maxId) maxId = id;
+    });
+    return maxId;
+  }
+
+  let maxLogId = getMaxLogId();
+
+  // Función de polling
+  setInterval(function() {
+    if (!liveToggle.checked) return;
+
+    // Obtener los filtros actuales para la consulta
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('last_id', maxLogId);
+
+    fetch('/admin/api/logs?' + urlParams.toString())
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.length > 0) {
+          // data viene ordenada de más reciente a más antiguo
+          // Inserción en la tabla de forma inversa para que el más nuevo quede arriba
+          data.reverse().forEach(log => {
+            if (log.id > maxLogId) {
+              maxLogId = log.id; // Actualizar el ID máximo
+            }
+
+            // Eliminar fila de "no se encontraron registros" si existe
+            const emptyRow = tableBody.querySelector('td[colspan="5"]');
+            if (emptyRow) {
+              emptyRow.parentElement.remove();
+            }
+
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-log-id', log.id);
+            tr.style.animation = 'fadeIn 0.5s ease-in-out';
+            tr.style.backgroundColor = 'rgba(16, 185, 129, 0.08)'; // Resaltar inserción temporalmente
+
+            tr.innerHTML = `
+              <td>
+                <strong>${log.timestamp_date}</strong> 
+                <span style="color:var(--text-muted)">${log.timestamp_time}</span>
+              </td>
+              <td>
+                <div style="font-weight:600">${log.user_name}</div>
+                <div style="font-size:.75rem;color:var(--text-muted)">${log.user_email}</div>
+              </td>
+              <td>${log.student_id}</td>
+              <td><span class="badge-secure badge-${log.action}">${log.action.toUpperCase()}</span></td>
+              <td>
+                <div>${log.location}</div>
+                <div style="font-size:.75rem;color:var(--text-muted)">${log.notes}</div>
+              </td>
+            `;
+
+            // Prepend a la tabla
+            tableBody.insertBefore(tr, tableBody.firstChild);
+
+            // Quitar el color de fondo después de 3 segundos
+            setTimeout(() => {
+              tr.style.transition = 'background-color 1s ease';
+              tr.style.backgroundColor = '';
+            }, 3000);
+          });
+        }
+      })
+      .catch(err => console.error('Error al obtener nuevos logs:', err));
+  }, 3000);
+});
+</script>
+{% endblock %}

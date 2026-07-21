@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if action == 'edit' else 'Nuevo' }} Usuario — SecureAccess{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ 'Editar Usuario' if action == 'edit' else 'Nuevo Usuario' }}</h1>
+  <p class="page-subtitle">Completa el formulario para {{ 'actualizar' if action == 'edit' else 'crear' }} un usuario.</p>
+</div>
+
+<div class="card-secure" style="max-width:600px">
+  <form method="POST" action="{% if action == 'edit' %}{{ url_for('admin.edit_user', user_id=user.id) }}{% else %}{{ url_for('admin.create_user') }}{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <div class="form-group-secure">
+      <label class="form-label-secure">Nombre Completo</label>
+      <input type="text" name="name" class="form-control-secure" value="{{ user.name if user else form_data.get('name', '') }}" required autofocus>
+    </div>
+    
+    <div class="form-group-secure">
+      <label class="form-label-secure">Correo Electrónico</label>
+      <input type="email" name="email" class="form-control-secure" value="{{ user.email if user else form_data.get('email', '') }}" required>
+    </div>
+
+    <div class="form-group-secure">
+      <label class="form-label-secure">Número de Teléfono</label>
+      <input type="tel" name="phone" class="form-control-secure" value="{{ user.phone if user else form_data.get('phone', '') }}" placeholder="Ej: +529991234567" required>
+    </div>
+    
+    <div class="form-group-secure">
+      <label class="form-label-secure">Matrícula / ID</label>
+      <input type="text" name="student_id" class="form-control-secure" value="{{ user.student_id if user else form_data.get('student_id', '') }}" required>
+    </div>
+
+    <div class="form-group-secure">
+      <label class="form-label-secure">Rol</label>
+      <select name="role" class="form-control-secure">
+        <option value="user" {% if user and user.role == 'user' %}selected{% endif %}>Usuario (Estudiante/Empleado)</option>
+        <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>Administrador</option>
+      </select>
+    </div>
+
+    <div class="form-group-secure">
+      <label class="form-label-secure">Contraseña {% if action == 'edit' %}(Opcional){% endif %}</label>
+      <input type="password" name="password" class="form-control-secure" {% if action == 'create' %}required{% endif %}>
+      <small style="color:var(--text-muted);font-size:.7rem;display:block;margin-top:.3rem">
+        {% if action == 'edit' %}Deja en blanco para mantener la contraseña actual. De lo contrario: {% endif %}
+        Mín. 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 símbolo especial (ej. !@#$%^&*).
+      </small>
+    </div>
+
+    <div style="display:flex;gap:1rem;margin-top:2rem">
+      <button type="submit" class="btn-secure btn-primary-secure">💾 {{ 'Actualizar' if action == 'edit' else 'Crear' }} Usuario</button>
+      <a href="{{ url_for('admin.users') }}" class="btn-secure btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

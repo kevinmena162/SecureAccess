@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Escanear QR — SecureAccess{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Escanear Código QR</h1>
+  <p class="page-subtitle">Utiliza tu cámara para escanear el QR de los usuarios y registrar su asistencia.</p>
+</div>
+
+<div class="scan-grid">
+  
+  <!-- Escáner de Cámara -->
+  <div class="card-secure" style="text-align:center">
+    <div class="form-group-secure" style="text-align:left;margin-bottom:1.5rem">
+      <label class="form-label-secure">Ubicación del Escáner</label>
+      <select id="scan-location" class="form-control-secure">
+        <option value="Entrada Principal">Entrada Principal</option>
+        <option value="Laboratorio 1">Laboratorio 1</option>
+        <option value="Biblioteca">Biblioteca</option>
+        <option value="Auditorio">Auditorio</option>
+      </select>
+    </div>
+
+    <div id="scanner-container">
+      <video id="scanner-video" playsinline></video>
+      <canvas id="scanner-canvas" style="display:none"></canvas>
+      <div class="scan-overlay">
+        <div class="scan-frame"></div>
+        <div id="scan-line"></div>
+      </div>
+    </div>
+
+    <div class="mt-2" style="display:flex;gap:1rem;justify-content:center">
+      <button id="btn-start-scan" class="btn-secure btn-primary-secure" onclick="startScanner()">
+        📷 Iniciar Cámara
+      </button>
+      <button id="btn-stop-scan" class="btn-secure btn-danger-secure" onclick="stopScanner()" style="display:none">
+        ⏹️ Detener Cámara
+      </button>
+    </div>
+
+    <div id="scan-result" class="mt-2" style="text-align:center"></div>
+  </div>
+
+  <!-- Registro Manual -->
+  <div class="card-secure">
+    <h3 class="mb-2" style="font-size:1.1rem;display:flex;align-items:center;gap:.5rem">
+      ⌨️ Registro Manual
+    </h3>
+    <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem">En caso de que el QR no funcione, ingresa la matrícula o correo del usuario.</p>
+    
+    <form method="POST" action="{{ url_for('qr.manual_register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      
+      <div class="form-group-secure">
+        <label class="form-label-secure">Identificador (Matrícula o Correo)</label>
+        <input type="text" name="identifier" class="form-control-secure" required placeholder="Ej: MATR123">
+      </div>
+      
+      <div class="form-group-secure">
+        <label class="form-label-secure">Acción</label>
+        <select name="action" class="form-control-secure">
+          <option value="entrada">Registrar Entrada</option>
+          <option value="salida">Registrar Salida</option>
+        </select>
+      </div>
+      
+      <div class="form-group-secure">
+        <label class="form-label-secure">Ubicación</label>
+        <input type="text" name="location" class="form-control-secure" value="Principal" required>
+      </div>
+
+      <button type="submit" class="btn-secure btn-ghost w-100" style="justify-content:center">
+        Registrar Manualmente
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

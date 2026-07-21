@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Mi Código QR — SecureAccess{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Mi Código QR</h1>
+  <p class="page-subtitle">Presenta este código al ingresar o salir de las instalaciones.</p>
+</div>
+
+<div class="card-secure" style="max-width:500px;margin:0 auto;text-align:center;padding:3rem 2rem">
+  <div class="qr-image-wrapper mb-3">
+    {% if current_user.qr_filename %}
+    <img src="{{ url_for('qr.qr_image', filename=current_user.qr_filename) }}" alt="Mi QR Code">
+    {% else %}
+    <div style="width:250px;height:250px;background:#eee;display:flex;align-items:center;justify-content:center;color:#666">
+      QR no disponible
+    </div>
+    {% endif %}
+  </div>
+  
+  <h3 style="margin-bottom:.5rem">{{ current_user.name }}</h3>
+  <p class="text-muted-secure mb-3">Matrícula: {{ current_user.student_id }}</p>
+
+  <form method="POST" action="{{ url_for('qr.regenerate_qr') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn-secure btn-ghost" data-confirm="¿Seguro que deseas regenerar tu código QR? El código anterior dejará de funcionar.">
+      🔄 Regenerar Código
+    </button>
+  </form>
+</div>
+{% endblock %}

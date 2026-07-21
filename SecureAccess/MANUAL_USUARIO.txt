@@ -1,0 +1,76 @@
+MANUAL DE USUARIO - SECUREACCESS
+================================================================================
+
+1. INTRODUCCIÓN
+--------------------------------------------------------------------------------
+SecureAccess es una plataforma web que te permite registrar tus accesos (entradas
+y salidas) de forma rápida mediante códigos QR individuales. Cada usuario tiene
+una cuenta y un código QR único que puede presentar desde su celular para ingresar.
+
+2. ACCESO Y REGISTRO EN EL SISTEMA
+--------------------------------------------------------------------------------
+- Registro de una nueva cuenta:
+  1. Abre la página del sistema y haz clic en "Regístrate aquí" (o ingresa a /auth/register).
+  2. Completa los campos: Nombre Completo, Correo Electrónico, Teléfono, Matrícula/ID y Contraseña.
+  3. La contraseña debe tener mínimo 8 caracteres, incluir una mayúscula, una minúscula, un número y un símbolo especial (ej. !@#$%).
+  4. Haz clic en "Registrarse". El sistema generará tu QR de acceso automáticamente.
+  
+- Iniciar sesión:
+  1. Ve a la pantalla de login.
+  2. Escribe tu correo o teléfono registrado y tu contraseña.
+  3. Si es tu computadora personal, puedes marcar "Recordarme" para no volver a escribir tus datos.
+  4. Presiona "Iniciar Sesión".
+
+3. PORTAL DEL USUARIO (ESTUDIANTE / PERSONAL)
+--------------------------------------------------------------------------------
+Cuando inicias sesión como usuario general, verás las siguientes opciones en el menú:
+
+- Inicio (Dashboard):
+  * Te muestra de forma clara tu estado actual: un recuadro verde que dice "ADENTRO"
+    o un recuadro rojo que dice "AFUERA" (se actualiza con tu último registro).
+  * Indica cuántas entradas has realizado en la última semana.
+  * Muestra una tabla con tus movimientos de hoy y tu actividad reciente.
+
+- Mi Código QR:
+  * Muestra tu código QR en pantalla. Debes presentarlo ante el lector de la
+    cámara del administrador para marcar tu entrada o salida.
+  * Botón "Regenerar Código QR": Si crees que alguien copió tu código QR, presiona
+    este botón. Se borrará tu QR viejo y se creará uno nuevo de inmediato.
+
+- Mi Historial:
+  * Te permite consultar la lista de todos tus accesos previos.
+  * Puedes filtrar la lista por una fecha específica o por el tipo de acción (Entrada/Salida).
+
+- Mi Perfil:
+  * Aquí puedes actualizar tu nombre completo y teléfono.
+  * También puedes realizar un cambio de contraseña ingresando tu contraseña actual y la nueva.
+
+4. PORTAL DEL ADMINISTRADOR
+--------------------------------------------------------------------------------
+Los usuarios con rol de administrador tienen control total sobre el sistema:
+
+- Dashboard (Métricas y Gráficas):
+  * Muestra estadísticas clave: total de usuarios, usuarios activos, registros del día y personas dentro del plantel.
+  * Gráfica en vivo: Muestra barras de entradas y salidas de los últimos 7 días.
+  * Actividad en Vivo: Muestra los últimos 10 accesos registrados en tiempo real sin recargar la página.
+
+- Gestión de Usuarios:
+  * Ver Lista: Lista de usuarios con barra de búsqueda para filtrar por nombre, correo o matrícula.
+  * Crear Usuario: Botón "Nuevo Usuario" para registrar a alguien directamente desde el panel administrativo.
+  * Editar Usuario: Permite modificar datos del usuario y asignarle una nueva contraseña si la olvidó.
+  * Habilitar/Deshabilitar: Permite suspender temporalmente a un usuario. Si se desactiva, su código QR será rechazado al instante.
+  * Eliminar: Borra al usuario y sus registros de la base de datos de manera definitiva.
+
+- Escanear QR (Control de Accesos):
+  * Para usar la cámara: Selecciona la ubicación del escáner en la lista desplegable y haz clic en "Iniciar Cámara".
+  * Escaneo automático: Coloca el QR frente a la cámara. El sistema registrará la entrada o salida de manera automática y mostrará una confirmación verde en pantalla (o un error rojo si el usuario está desactivado o el código no existe).
+  * Registro Manual: Si el QR del usuario no se lee correctamente, escribe su matrícula o correo en el formulario derecho, selecciona la acción (Entrada/Salida) y presiona "Registrar Manualmente".
+
+- Historial de Registros (Logs):
+  * Muestra la bitácora general de todas las entradas y salidas del plantel.
+  * Puedes filtrar los registros por usuario, por una fecha exacta o por la acción realizada.
+
+- Reportes y Exportación:
+  * Permite visualizar estadísticas generales acumuladas.
+  * Botón "Exportar Reporte": Descarga un archivo Excel (.xlsx) formateado profesionalmente con todos los datos históricos de asistencia para tus reportes oficiales.
+================================================================================

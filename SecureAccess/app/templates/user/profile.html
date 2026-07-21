@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Mi Perfil — SecureAccess{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Mi Perfil</h1>
+  <p class="page-subtitle">Actualiza tu información personal y contraseña.</p>
+</div>
+
+<div class="card-secure" style="max-width:600px">
+  <form method="POST" action="{{ url_for('user.profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <div class="form-group-secure">
+      <label class="form-label-secure">Nombre Completo</label>
+      <input type="text" name="name" class="form-control-secure" value="{{ current_user.name }}" required>
+    </div>
+
+    <div class="form-group-secure">
+      <label class="form-label-secure">Número de Teléfono</label>
+      <input type="tel" name="phone" class="form-control-secure" value="{{ current_user.phone or '' }}" placeholder="Ej: +529991234567" required>
+    </div>
+    
+    <div class="form-group-secure">
+      <label class="form-label-secure">Correo Electrónico (Solo lectura)</label>
+      <input type="email" class="form-control-secure" value="{{ current_user.email }}" readonly style="opacity:0.7;cursor:not-allowed">
+    </div>
+    
+    <div class="form-group-secure">
+      <label class="form-label-secure">Matrícula / ID (Solo lectura)</label>
+      <input type="text" class="form-control-secure" value="{{ current_user.student_id }}" readonly style="opacity:0.7;cursor:not-allowed">
+    </div>
+
+    <hr class="divider">
+    <h3 class="mb-2" style="font-size:1.1rem">Cambiar Contraseña</h3>
+    <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">Deja los campos en blanco si no deseas cambiar tu contraseña.</p>
+
+    <div class="form-group-secure">
+      <label class="form-label-secure">Contraseña Actual</label>
+      <input type="password" name="current_password" class="form-control-secure">
+    </div>
+    
+    <div class="form-group-secure">
+      <label class="form-label-secure">Nueva Contraseña</label>
+      <input type="password" name="new_password" class="form-control-secure">
+      <small style="color:var(--text-muted);font-size:.7rem;display:block;margin-top:.3rem">Mín. 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 símbolo especial (ej. !@#$%^&*).</small>
+    </div>
+
+    <button type="submit" class="btn-secure btn-primary-secure mt-2">💾 Guardar Cambios</button>
+  </form>
+</div>
+{% endblock %}

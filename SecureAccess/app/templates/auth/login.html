@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Iniciar Sesión — SecureAccess{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">🔐 SecureAccess</div>
+    <p class="auth-subtitle">Sistema de Control de Acceso y Asistencia</p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group-secure">
+        <label class="form-label-secure">Correo o Teléfono</label>
+        <input type="text" name="login_input" class="form-control-secure" placeholder="correo@ejemplo.com o +529991234567" required autofocus>
+      </div>
+      <div class="form-group-secure">
+        <label class="form-label-secure">Contraseña</label>
+        <input type="password" name="password" id="pwd-login" class="form-control-secure" placeholder="••••••••" required>
+      </div>
+      <div class="form-group-secure" style="display:flex;align-items:center;gap:.5rem">
+        <input type="checkbox" name="remember" id="remember" style="accent-color:var(--primary)">
+        <label for="remember" style="font-size:.85rem;color:var(--text-muted);cursor:pointer">Recordarme</label>
+      </div>
+      <button type="submit" class="btn-secure btn-primary-secure w-100" style="justify-content:center;padding:.75rem">
+        🔑 Iniciar Sesión
+      </button>
+    </form>
+
+    <hr class="divider">
+    <p style="text-align:center;font-size:.85rem;color:var(--text-muted)">
+      ¿No tienes cuenta?
+      <a href="{{ url_for('auth.register') }}" style="color:var(--primary-light);text-decoration:none;font-weight:600">Regístrate aquí</a>
+    </p>
+    <div style="margin-top:1.5rem;padding:1rem;background:var(--dark3);border-radius:8px;font-size:.75rem;color:var(--text-muted)">
+      <strong style="color:var(--text)">Demo Admin:</strong> admin@secureaccess.com o 1234567890 / Admin123!
+    </div>
+  </div>
+</div>
+{% endblock %}
